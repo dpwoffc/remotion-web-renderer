@@ -39,8 +39,9 @@ export function compileRemotionCode(code: string): CompilationResult {
       filename: 'dynamic.tsx',
     });
 
-    if (!transpiled.code) {
-      return { Component: null, error: 'Transpilasi gagal.' };
+    // Cek null DAN cek code — memenuhi strict null check TypeScript
+    if (!transpiled || !transpiled.code) {
+      return { Component: null, error: 'Transpilasi gagal: hasil kosong.' };
     }
 
     // 5. Buat komponen dengan menyuntikkan API Remotion yang diizinkan
