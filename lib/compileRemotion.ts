@@ -21,8 +21,10 @@ export function compileRemotionCode(code: string): CompilationResult {
   }
 
   try {
-    // 1. Hapus semua baris import (API akan disuntikkan manual)
-    const codeWithoutImports = code.replace(/^import\s+.*$/gm, '').trim();
+    // 1. Hapus semua import (single-line, multi-line, side-effect)
+    const codeWithoutImports = code
+      .replace(/^\s*import\s+(?:[\w*{}\n\r\t, ]+from\s+)?['"][^'"]+['"];?/gm, '')
+      .trim();
 
     // 2. Ekstrak body komponen dari pola "export const Nama = () => { ... }"
     const match = codeWithoutImports.match(
@@ -33,9 +35,13 @@ export function compileRemotionCode(code: string): CompilationResult {
     // 3. Bungkus kembali menjadi komponen dinamis
     const wrappedSource = `const DynamicComponent = () => {\n${componentBody}\n};`;
 
-    // 4. Transpile JSX & TypeScript menjadi JavaScript biasa
+    // 4. Transpile JSX & TypeScript — runtime 'classic' mencegah Babel
+    //    menyisipkan "import {jsx} from 'react/jsx-runtime'"
     const transpiled = Babel.transform(wrappedSource, {
-      presets: ['react', 'typescript'],
+      presets: [
+        ['react', { runtime: 'classic' }],
+        'typescript',
+      ],
       filename: 'dynamic.tsx',
     });
 
