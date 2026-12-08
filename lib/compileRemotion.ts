@@ -9,6 +9,7 @@ import {
   Easing,
   Sequence,
 } from 'remotion';
+import { Audio } from '@remotion/media'; // <-- Penting untuk audio
 
 export interface CompilationResult {
   Component: React.ComponentType | null;
@@ -35,8 +36,7 @@ export function compileRemotionCode(code: string): CompilationResult {
     // 3. Bungkus kembali menjadi komponen dinamis
     const wrappedSource = `const DynamicComponent = () => {\n${componentBody}\n};`;
 
-    // 4. Transpile JSX & TypeScript — runtime 'classic' mencegah Babel
-    //    menyisipkan "import {jsx} from 'react/jsx-runtime'"
+    // 4. Transpile dengan runtime 'classic' (mencegah import jsx-runtime disisipkan)
     const transpiled = Babel.transform(wrappedSource, {
       presets: [
         ['react', { runtime: 'classic' }],
@@ -45,12 +45,11 @@ export function compileRemotionCode(code: string): CompilationResult {
       filename: 'dynamic.tsx',
     });
 
-    // Cek null DAN cek code — memenuhi strict null check TypeScript
     if (!transpiled || !transpiled.code) {
       return { Component: null, error: 'Transpilasi gagal: hasil kosong.' };
     }
 
-    // 5. Buat komponen dengan menyuntikkan API Remotion yang diizinkan
+    // 5. Buat komponen dengan menyuntikkan API Remotion + Audio
     const createComponent = new Function(
       'React',
       'AbsoluteFill',
@@ -60,6 +59,7 @@ export function compileRemotionCode(code: string): CompilationResult {
       'interpolate',
       'Easing',
       'Sequence',
+      'Audio', // <-- Suntikkan Audio di sini
       `${transpiled.code}\nreturn DynamicComponent;`
     );
 
@@ -71,7 +71,8 @@ export function compileRemotionCode(code: string): CompilationResult {
       spring,
       interpolate,
       Easing,
-      Sequence
+      Sequence,
+      Audio // <-- Teruskan Audio ke dalam komponen
     );
 
     return { Component, error: null };

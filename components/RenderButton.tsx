@@ -23,10 +23,11 @@ export default function RenderButton({ code }: Props) {
     setProgress(0);
 
     try {
+      // renderMediaOnWeb secara default menghasilkan MP4 dengan audio AAC
       const { getBlob } = await renderMediaOnWeb({
         composition: {
           component: Component,
-          durationInFrames: 150,
+          durationInFrames: 150, // 5 detik @ 30fps
           fps: 30,
           width: 1920,
           height: 1080,
